@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sürüjilik synagy 3D</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='none' stroke='%2319a35f' stroke-width='5'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23d8b04a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div id="loading" class="loading"><div class="spinner"></div><span data-i18n="app.loading">Ýüklenýär…</span></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div class="hud-tl panel">
+      <div id="hud-mode" class="mode-tag"></div>
+      <div class="hud-stats">
+        <div id="hud-score-box" class="stat score"><span data-i18n="hud.score"></span><b id="hud-score">100</b></div>
+        <div class="stat"><span id="hud-time-label" data-i18n="hud.time"></span><b id="hud-time">0:00</b></div>
+        <div id="hud-progress-box" class="stat"><span data-i18n="hud.progress"></span><b id="hud-progress">0%</b></div>
+      </div>
+      <div id="hud-progress-bar" class="progress"><i></i></div>
+    </div>
+
+    <div class="hud-top">
+      <div id="nav" class="panel nav">
+        <svg id="nav-arrow" viewBox="0 0 24 24" width="38" height="38"><path d="M12 2 L20 14 H15 V22 H9 V14 H4 Z" fill="currentColor"/></svg>
+        <div class="nav-body">
+          <div id="nav-text"></div>
+          <div class="nav-sub"><span id="nav-dist"></span><span id="nav-street"></span></div>
+        </div>
+      </div>
+      <div id="alerts"></div>
+    </div>
+
+    <div class="hud-tr">
+      <button id="btn-sound" class="icon-btn" data-i18n-title="controls.mute">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path class="snd-on" d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="snd-off" d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-lights" class="icon-btn" data-i18n-title="controls.lights">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 6c-4 0-6 2.7-6 6s2 6 6 6c1 0 2-.3 2-1V7c0-.7-1-1-2-1z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 8h6M15 12h6M15 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-camera" class="icon-btn" data-i18n-title="controls.camera">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 8h3l2-3h8l2 3h3v11H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <button id="btn-zones" class="icon-btn" data-i18n-title="controls.zones">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20 L9 4 M20 20 L15 4 M12 6v3M12 12v3M12 18v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-pause" class="icon-btn" data-i18n-title="controls.pause">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="hud-bl">
+      <div id="street" class="panel street"><span class="street-ic">⌖</span><span id="street-name"></span></div>
+      <div class="panel rules">
+        <h4 data-i18n="hud.activeRules"></h4>
+        <ul id="rules-list"></ul>
+      </div>
+    </div>
+
+    <div class="hud-bc panel">
+      <div id="ind-left" class="ind" data-i18n-title="signal.left">
+        <svg viewBox="0 0 24 24"><path d="M2 12 L11 4 V9 H22 V15 H11 V20 Z" fill="currentColor"/></svg>
+      </div>
+      <div class="speedo">
+        <div id="speed-bar"></div>
+        <div class="speed-num"><b id="speed">0</b><span data-i18n="hud.kmh"></span></div>
+        <div class="gear-row">
+          <span id="gear" data-i18n-title="hud.gear">N</span>
+          <div id="ind-head" class="headind" data-i18n-title="controls.lights">
+            <svg viewBox="0 0 24 24"><path d="M10 6c-4 0-6 2.7-6 6s2 6 6 6c1 0 2-.3 2-1V7c0-.7-1-1-2-1z" fill="currentColor"/><path d="M15 8h6M15 12h6M15 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div id="ind-hazard" class="hazard" data-i18n-title="signal.hazard">
+            <svg viewBox="0 0 24 24"><path d="M12 3 L22 20 H2 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 9 L17 18 H7 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="ind-right" class="ind" data-i18n-title="signal.right">
+        <svg viewBox="0 0 24 24"><path d="M22 12 L13 4 V9 H2 V15 H13 V20 Z" fill="currentColor"/></svg>
+      </div>
+    </div>
+
+    <div class="hud-br">
+      <div id="tlight" class="panel tlight hidden">
+        <div class="tl-heads"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+        <div class="tl-info"><b id="tl-left"></b><span id="tl-dist"></span></div>
+      </div>
+      <div class="panel map"><canvas id="minimap"></canvas><span class="map-n">N</span></div>
+    </div>
+
+    <div id="camera-label"></div>
+  </div>
+
+  <!-- ============ Esasy menýu ============ -->
+  <div id="screen-menu" class="screen">
+    <div class="card menu-card">
+      <div class="ornament"></div>
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="currentColor"/><path d="M24 29 V45 M19 23 L4 19 M29 23 L44 19" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <h1 data-i18n="app.title"></h1>
+          <p class="sub" data-i18n="app.subtitle"></p>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-actions">
+          <button id="btn-start-exam" class="btn primary big" data-i18n="menu.startExam"></button>
+          <p id="exam-info" class="info"></p>
+          <button id="btn-free-drive" class="btn" data-i18n="menu.freeDrive"></button>
+          <button id="btn-signs" class="btn" data-i18n="menu.signs"></button>
+          <button id="btn-history" class="btn" data-i18n="menu.history"></button>
+
+          <div class="settings">
+            <div class="row">
+              <span data-i18n="menu.language"></span>
+              <div id="lang-select" class="chips"></div>
+            </div>
+            <div class="row">
+              <span data-i18n="menu.sound"></span>
+              <button id="btn-menu-sound" class="chip toggle"><span id="menu-sound-state"></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <h3 data-i18n="menu.controls"></h3>
+          <table>
+            <tr><td><kbd>W</kbd><kbd>↑</kbd></td><td data-i18n="controls.accel"></td></tr>
+            <tr><td><kbd>S</kbd><kbd>↓</kbd></td><td data-i18n="controls.brake"></td></tr>
+            <tr><td><kbd>A</kbd><kbd>D</kbd> <kbd>←</kbd><kbd>→</kbd></td><td data-i18n="controls.steer"></td></tr>
+            <tr><td><kbd>Space</kbd></td><td data-i18n="controls.handbrake"></td></tr>
+            <tr><td><kbd>Q</kbd> <kbd>E</kbd></td><td data-i18n="controls.signals"></td></tr>
+            <tr><td><kbd>H</kbd></td><td data-i18n="controls.hazard"></td></tr>
+            <tr><td><kbd>L</kbd></td><td data-i18n="controls.lights"></td></tr>
+            <tr><td><kbd>C</kbd></td><td data-i18n="controls.camera"></td></tr>
+            <tr><td><kbd>Z</kbd></td><td data-i18n="controls.zones"></td></tr>
+            <tr><td><kbd>M</kbd></td><td data-i18n="controls.mute"></td></tr>
+            <tr><td><kbd>Esc</kbd><kbd>P</kbd></td><td data-i18n="controls.pause"></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Ulag saýlamak (garaž) ============ -->
+  <div id="screen-setup" class="screen setup hidden">
+    <div class="card setup-card">
+      <div class="ornament"></div>
+      <h2 id="setup-title" data-i18n="setup.title"></h2>
+      <div class="setup-section">
+        <h4 data-i18n="setup.model"></h4>
+        <div id="model-list" class="model-list"></div>
+      </div>
+      <div id="model-stats" class="model-stats"></div>
+      <div class="setup-section">
+        <h4 data-i18n="setup.color"></h4>
+        <div id="color-list" class="swatches"></div>
+      </div>
+      <div class="setup-section two">
+        <div>
+          <h4 data-i18n="setup.time"></h4>
+          <div id="time-list" class="chips"></div>
+        </div>
+        <div>
+          <h4 data-i18n="setup.traffic"></h4>
+          <div id="traffic-list" class="chips"></div>
+        </div>
+      </div>
+      <p id="setup-info" class="info"></p>
+      <div class="actions">
+        <button id="btn-setup-back" class="btn" data-i18n="setup.back"></button>
+        <button id="btn-setup-go" class="btn primary" data-i18n="setup.go"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Ýol belgileri ============ -->
+  <div id="screen-signs" class="screen hidden">
+    <div class="card signs-card">
+      <div class="ornament"></div>
+      <div class="signs-head">
+        <h2 data-i18n="signs.title"></h2>
+        <input id="signs-search" type="search" data-i18n-placeholder="signs.search" />
+        <button id="btn-signs-back" class="btn" data-i18n="signs.back"></button>
+      </div>
+      <p class="info" data-i18n="signs.intro"></p>
+      <div id="signs-tabs" class="tabs"></div>
+      <div id="signs-grid" class="signs-grid"></div>
+    </div>
+  </div>
+
+  <!-- ============ Arakesme ============ -->
+  <div id="screen-pause" class="screen hidden">
+    <div class="card small-card">
+      <div class="ornament"></div>
+      <h2 data-i18n="pause.title"></h2>
+      <button id="btn-resume" class="btn primary" data-i18n="pause.resume"></button>
+      <button id="btn-restart" class="btn" data-i18n="pause.restart"></button>
+      <button id="btn-end-exam" class="btn warn" data-i18n="pause.end"></button>
+      <button id="btn-pause-menu" class="btn" data-i18n="pause.menu"></button>
+    </div>
+  </div>
+
+  <!-- ============ Hasabat ============ -->
+  <div id="screen-report" class="screen hidden">
+    <div class="card report-card">
+      <div class="ornament"></div>
+      <h2 data-i18n="report.title"></h2>
+      <div id="report-body"></div>
+      <div class="actions">
+        <button id="btn-report-again" class="btn primary" data-i18n="report.again"></button>
+        <button id="btn-report-menu" class="btn" data-i18n="report.menu"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Taryh ============ -->
+  <div id="screen-history" class="screen hidden">
+    <div class="card report-card">
+      <div class="ornament"></div>
+      <h2 data-i18n="history.title"></h2>
+      <div id="history-stats" class="stats"></div>
+      <div id="history-list"></div>
+      <div class="actions">
+        <button id="btn-history-back" class="btn" data-i18n="history.back"></button>
+        <button id="btn-history-clear" class="btn warn" data-i18n="history.clear"></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
