@@ -185,22 +185,23 @@ export class Traffic {
   }
 
   // ---------------- Her kadr ----------------
-  update(dt, t, player, peds, ctx = {}) {
+  /** player — oýunçynyň ulagy (päsgelçilik hökmünde); focus — ulaglar şu nokadyň töwereginde saklanýar */
+  update(dt, t, player, peds, focus = player) {
     this.t = t;
     const agents = this.ai.filter((a) => a.active).map((a) => a.car);
     if (player) agents.push(player);
     for (const a of this.ai) {
       if (!a.enabled) continue;
       if (!a.active) {
-        if (player && Math.random() < dt * 0.5) this.spawn(a, player);
+        if (focus && Math.random() < dt * 0.5) this.spawn(a, focus);
         continue;
       }
       const c = a.car;
-      if (player && Math.hypot(c.x - player.x, c.z - player.z) > 460) {
-        this.spawn(a, player);
+      if (focus && Math.hypot(c.x - focus.x, c.z - focus.z) > 460) {
+        this.spawn(a, focus);
         continue;
       }
-      this.drive(a, dt, t, agents, peds, ctx);
+      this.drive(a, dt, t, agents, peds);
       c.syncVisual(dt, t);
     }
   }

@@ -102,7 +102,11 @@ export class World {
     this.mats = archMaterials();
     M.build(scene, { ...this.mats, ...A.extraMats }, { noShadow: ['lot', 'lawn', 'plaza', 'lines', 'track'] });
     this.extraMats = A.extraMats;
+    this.footprints = A.footprints;
 
+    // garaž meýdançasy (ulag saýlananda ulag şu ýerde görkezilýär) — agaçlardan boşadylýar
+    const sr = (this.showroomSpot = { x: -60, z: 36 });
+    d.trees = d.trees.filter((t) => Math.hypot(t.x - sr.x, t.z - sr.z) > 12);
     buildTrees(scene, d.trees);
     for (const t of d.trees) {
       if (t.type === 'arca' || t.type === 'cynar' || t.type === 'pine') col.circle(t.x, t.z, 0.32 * t.s, 'tree');
@@ -116,7 +120,6 @@ export class World {
     buildPowerLine(scene, d.power);
     this.buildParkedCars(A.parking);
     this.buildZones();
-    this.showroomSpot = { x: -60, z: 36 };
   }
 
   /** Duralgadaky ulaglar: material boýunça birleşdirilen statik geometriýa */

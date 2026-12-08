@@ -238,7 +238,7 @@ export class RuleEngine {
       }
     }
 
-    // ---- Aýlaw: diňe sagat diliniň ugruna (ada çepde) ----
+    // ---- Aýlaw: ýokardan seredilende sagat diliniň tersine (ada sürüjiniň çepinde) ----
     if (roundNode) {
       const dx = car.x - roundNode.x, dz = car.z - roundNode.z;
       const r = Math.hypot(dx, dz);

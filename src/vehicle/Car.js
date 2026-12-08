@@ -25,6 +25,7 @@ export class Car {
     this.wheelRot = 0;
     this.stopHold = 0;
     this.bounce = 0;
+    this.baseY = 0;      // ýeriň beýikligi (meselem, garaždaky podium)
     this.plate = plate;
     this.setModel(model, color, taxi);
   }
@@ -163,7 +164,7 @@ export class Car {
   syncVisual(dt, t) {
     this.bounce = Math.max(0, this.bounce - dt * 2.5);
     const bob = this.bounce > 0 ? Math.sin(this.bounce * 26) * this.bounce * 0.12 : 0;
-    this.group.position.set(this.x, bob, this.z);
+    this.group.position.set(this.x, this.baseY + bob, this.z);
     this.group.rotation.y = this.heading;
     this.group.rotation.x = -bob * 0.4;
     this.wheelRot += (this.speed * dt) / (this.spec.wheelR ?? 0.35);

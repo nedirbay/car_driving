@@ -211,7 +211,7 @@ export function roundaboutExitNo(dsIn, dsOut) {
   const aIn = ang({ x: dsIn.fromNode.x - n.x, z: dsIn.fromNode.z - n.z });
   const rel = (o) => {
     const a = ang({ x: o.toNode.x - n.x, z: o.toNode.z - n.z });
-    let d = aIn - a; // sagat diliniň ugruna (φ kemelýär)
+    let d = aIn - a; // hereket ugruna: φ kemelýär (ýokardan seredilende sagat diliniň tersine)
     while (d <= 0.01) d += Math.PI * 2;
     return d;
   };

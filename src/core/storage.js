@@ -21,7 +21,10 @@ function write(key, value) {
 }
 
 export function loadSettings() {
-  return { lang: 'tk', muted: false, showZones: true, camera: 'chase', ...read(KEY_SETTINGS, {}) };
+  const s = { lang: 'tk', muted: false, showZones: true, camera: 'chase', ...read(KEY_SETTINGS, {}) };
+  // garažda saýlanan ulag, günüň wagty we ulag hereketiniň dykyzlygy
+  s.sel = { model: 'sedan', color: 'white', time: 'day', density: 'medium', ...(s.sel ?? {}) };
+  return s;
 }
 
 export function saveSettings(settings) {
